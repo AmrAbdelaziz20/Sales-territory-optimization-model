@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Fuzzy Sales Assignment - Territory Optimization</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="algorithm-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎯 Fuzzy Sales Assignment</h1>
+            <p>Territory Optimization using Advanced Fuzzy Clustering</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Upload and Parameters -->
+            <div class="left-panel">
+                <!-- File Upload Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-file-excel"></i> Upload Excel File</h3>
+                        <p>Upload your sales data Excel file with SCU and salesman information</p>
+                    </div>
+                    <div class="card-content">
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click to upload or drag and drop</p>
+                            <span>Excel files (.xlsx) only</span>
+                            <input type="file" id="fileInput" accept=".xlsx" hidden>
+                        </div>
+                        <div id="fileInfo" class="file-info" style="display: none;">
+                            <i class="fas fa-file-excel"></i>
+                            <span id="fileName"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parameters Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cogs"></i> Algorithm Selection</h3>
+                        <p>Choose the optimization algorithm for territory assignment</p>
+                    </div>
+                    <div class="card-content">
+                        <div class="parameter-group">
+                            <label for="algorithmSelect">Algorithm:</label>
+                            <select id="algorithmSelect" class="algorithm-select">
+                                <option value="fuzzy_cmeans">Fuzzy C-Means</option>
+                                <option value="genetic">Genetic Algorithm</option>
+                                <option value="fuzzy_genetic_combined">Fuzzy-Genetic Combined</option>
+                            </select>
+                            <small id="algorithmDescription">Uses fuzzy clustering to assign SCUs to salesmen based on membership degrees. Iteratively optimizes centroids and assignments.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parameters Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-sliders-h"></i> Clustering Parameters</h3>
+                        <p>Adjust the weights for geographical distance, sales, and workload</p>
+                    </div>
+                    <div class="card-content">
+                        <!-- Alpha Parameter -->
+                        <div class="parameter-group">
+                            <label for="alphaSlider">Alpha (Geographical Weight): <span id="alphaValue">0.60</span></label>
+                            <input type="range" id="alphaSlider" min="0" max="1" step="0.01" value="0.6" class="slider">
+                            <small>Weight for geographical distance in clustering</small>
+                        </div>
+
+                        <!-- Beta Parameter -->
+                        <div class="parameter-group">
+                            <label for="betaSlider">Beta (Sales Weight): <span id="betaValue">0.20</span></label>
+                            <input type="range" id="betaSlider" min="0" max="1" step="0.01" value="0.2" class="slider">
+                            <small>Weight for sales difference in clustering</small>
+                        </div>
+
+                        <!-- Gamma Parameter -->
+                        <div class="parameter-group">
+                            <label for="gammaSlider">Gamma (Workload Weight): <span id="gammaValue">0.20</span></label>
+                            <input type="range" id="gammaSlider" min="0" max="1" step="0.01" value="0.2" class="slider">
+                            <small>Weight for workload difference in clustering</small>
+                        </div>
+
+                        <!-- Advanced Parameters -->
+                        <div class="advanced-params">
+                            <h4>Advanced Parameters</h4>
+                            
+                            <div class="parameter-group">
+                                <label for="mSlider">Fuzziness (m): <span id="mValue">2.0</span></label>
+                                <input type="range" id="mSlider" min="1.1" max="5" step="0.1" value="2.0" class="slider">
+                            </div>
+
+                            <div class="parameter-group">
+                                <label for="iterSlider">Max Iterations: <span id="iterValue">50</span></label>
+                                <input type="range" id="iterSlider" min="10" max="200" step="10" value="50" class="slider">
+                            </div>
+                        </div>
+
+                        <!-- Weight Sum Display -->
+                        <div class="weight-sum">
+                            <p>Total Weight: <span id="totalWeight">1.00</span></p>
+                            <span id="weightWarning" class="warning" style="display: none;">Recommended: 1.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="runAnalysis" class="btn btn-primary" disabled>
+                        <i class="fas fa-chart-bar"></i> Run Analysis
+                    </button>
+                    <button id="resetForm" class="btn btn-secondary">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Results -->
+            <div class="right-panel">
+                <!-- Error Display -->
+                <div id="errorAlert" class="alert alert-error" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="errorMessage"></span>
+                </div>
+
+                <!-- Loading Display -->
+                <div id="loadingCard" class="card" style="display: none;">
+                    <div class="card-content">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p>Processing your data...</p>
+                            <small>Please wait</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Display -->
+                <div id="resultsContainer" style="display: none;">
+                    <!-- Tabs -->
+                    <div class="tabs">
+                        <button class="tab-button active" data-tab="summary">Summary</button>
+                        <button class="tab-button" data-tab="plots">Plots</button>
+                        <button class="tab-button" data-tab="assignments">Assignments</button>
+                        <button class="tab-button" data-tab="distribution">Distribution</button>
+                    </div>
+
+                    <!-- Tab Contents -->
+                    <div class="tab-content">
+                        <!-- Summary Tab -->
+                        <div id="summaryTab" class="tab-pane active">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Analysis Results</h3>
+                                    <p>Summary of the optimization using <span id="algorithmUsed">Fuzzy C-Means</span></p>
+                                </div>
+                                <div class="card-content">
+                                    <div class="stats-grid" id="statsGrid">
+                                        <!-- Stats will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Parameters Used</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="params-grid" id="paramsGrid">
+                                        <!-- Parameters will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Plots Tab -->
+                        <div id="plotsTab" class="tab-pane">
+                            <div id="plotsContainer">
+                                <!-- Plots will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Assignments Tab -->
+                        <div id="assignmentsTab" class="tab-pane">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Sample Assignments</h3>
+                                    <p>First 15 SCU assignments with distances</p>
+                                </div>
+                                <div class="card-content">
+                                    <div class="table-container">
+                                        <table id="assignmentsTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>SCU</th>
+                                                    <th>Salesman</th>
+                                                    <th>Distance (km)</th>
+                                                    <th>Workload</th>
+                                                    <th>Sales</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Table rows will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Distribution Tab -->
+                        <div id="distributionTab" class="tab-pane">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Assignment Distribution</h3>
+                                    <p>Number of SCUs assigned to each salesman</p>
+                                </div>
+                                <div class="card-content">
+                                    <div id="distributionList">
+                                        <!-- Distribution will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Updated Salesman Centroids</h3>
+                                    <p>Optimized salesman locations after clustering</p>
+                                </div>
+                                <div class="card-content">
+                                    <div class="table-container">
+                                        <table id="centroidsTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>Salesman</th>
+                                                    <th>Latitude</th>
+                                                    <th>Longitude</th>
+                                                    <th>Avg Sales</th>
+                                                    <th>Avg Workload</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Table rows will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

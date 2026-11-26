@@ -1,0 +1,42 @@
+/* Algorithm Selection Styles */
+.algorithm-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+    color: #374151;
+    transition: all 0.3s ease;
+    margin-bottom: 8px;
+}
+
+.algorithm-select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.algorithm-select option {
+    padding: 8px;
+    background: white;
+    color: #374151;
+}
+
+#algorithmDescription {
+    display: block;
+    color: #6b7280;
+    font-style: italic;
+    line-height: 1.4;
+    margin-top: 4px;
+}
+
+/* Enhanced parameter group spacing */
+.parameter-group {
+    margin-bottom: 20px;
+}
+
+.parameter-group:last-child {
+    margin-bottom: 0;
+}
+
